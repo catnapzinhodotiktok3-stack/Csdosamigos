@@ -10,17 +10,18 @@ const CONFIG = {
   host: 'CsDosAmigos-k6LW.aternos.me',
   port: 19132,
   username: 'BotAFK_24h',
-  offline: true
+  offline: true,
+  skipPing: true
 };
 
 function iniciarBot() {
-  console.log('Conectando ao servidor Bedrock...');
+  console.log(`Conectando em ${CONFIG.host}:${CONFIG.port}...`);
   const client = bedrock.createClient(CONFIG);
 
   let intervaloPulo;
 
   client.on('spawn', () => {
-    console.log('Bot entrou no servidor!');
+    console.log('SUCESSO: Bot entrou no servidor!');
     let tick = 0n;
 
     intervaloPulo = setInterval(() => {
@@ -44,13 +45,13 @@ function iniciarBot() {
   });
 
   client.on('disconnect', (packet) => {
-    console.log('Desconectado:', packet);
+    console.log('Desconectado pelo servidor:', JSON.stringify(packet));
     clearInterval(intervaloPulo);
     setTimeout(iniciarBot, 10000);
   });
 
   client.on('error', (err) => {
-    console.log('Erro na conexão:', err.message);
+    console.log('Erro detalhado:', err);
     clearInterval(intervaloPulo);
     setTimeout(iniciarBot, 15000);
   });
