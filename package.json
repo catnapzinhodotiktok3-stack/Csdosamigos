@@ -1,10 +1,41 @@
 {
-  "name": "bot-mc",
-  "version": "1.0.0",
-  "main": "index.js",
-  "engines": { "node": "20.11.0" },
-  "dependencies": {
-    "bedrock-protocol": "3.59.0",
-    "express": "^4.18.2"
+  "name": "AFK Bot",
+  "bot-account": {
+    "username": "BotAFK_24h",
+    "password": "",
+    "type": "offline"
+  },
+  "server": {
+    "ip": "CsDosAmigos-k6LW.aternos.me",
+    "port": 19132,
+    "version": "1.20.4",
+    "try-creative": false
+  },
+  "position": {
+    "enabled": false,
+    "x": 0,
+    "y": 100,
+    "z": 0
+  },
+  "utils": {
+    "auto-auth": {
+      "enabled": false,
+      "password": ""
+    },
+    "anti-afk": {
+      "enabled": true,
+      "sneak": true
+    },
+    "chat-messages": {
+      "enabled": false,
+      "repeat": true,
+      "repeat-delay": 60,
+      "messages": []
+    },
+    "chat-log": true,
+    "auto-reconnect": true,
+    "auto-reconnect-delay": 5000,
+    "auto-reconnect-max-retries": 999999
   }
 }
+
