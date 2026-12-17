@@ -1,47 +1,59 @@
-const { createClient } = require('bedrock-protocol');
+const bedrock = require('bedrock-protocol');
 const express = require('express');
+
 const app = express();
-app.get('/', (r,s)=>s.send('ON'));
-app.listen(process.env.PORT||10000, ()=>console.log('SITE ON'));
+const PORT = process.env.PORT || 3000;
+app.get('/', (req, res) => res.send('Bot Bedrock AFK rodando!'));
+app.listen(PORT, () => console.log(`Servidor web na porta ${PORT}`));
 
-const HOST = 'CsDosAmigos-k6LW.aternos.me';
-const PORT = 62990; // troca se mudou no i azul
-const bot = createClient({
-  host: HOST,
-  port: PORT,
-  username: 'CsBot_10',
-  offline: true,
-  skipPing: true
-});
+const CONFIG = {
+  host: 'CsDosAmigos-k6LW.aternos.me',
+  port: 19132,
+  username: 'BotAFK_24h',
+  offline: true
+};
 
-const mortes = {};
+function iniciarBot() {
+  console.log('Conectando ao servidor Bedrock...');
+  const client = bedrock.createClient(CONFIG);
 
-bot.on('spawn', ()=> console.log('BOT ENTROU - RTP LOBBY BACK PRONTO'));
+  let intervaloPulo;
 
-bot.on('text', (p)=>{
-  const msg = String(p.message||'').toLowerCase();
-  const nick = p.source_name;
-  if(!nick || nick === 'CsBot_10') return;
+  client.on('spawn', () => {
+    console.log('Bot entrou no servidor!');
+    let tick = 0n;
 
-  if(msg.includes('rtp')){
-    bot.queue('text',{type:'chat',needs_translation:false,source_name:bot.username,xuid:'',platform_chat_id:'',message:'/spreadplayers 0 0 1500 5000 false ' + nick});
-  }
+    intervaloPulo = setInterval(() => {
+      try {
+        tick += 1n;
+        client.queue('player_auth_input', {
+          pitch: 0,
+          yaw: Math.floor(Math.random() * 360),
+          position: { x: 0, y: 0, z: 0 },
+          move_vector: { x: 0, z: 0 },
+          head_yaw: 0,
+          input_data: { jumping: true },
+          input_mode: 'touch',
+          play_mode: 'normal',
+          interaction_model: 'touch',
+          tick: tick,
+          delta: { x: 0, y: 0.42, z: 0 }
+        });
+      } catch (e) {}
+    }, 5000);
+  });
 
-  if(msg.includes('lobby')){
-    bot.queue('text',{type:'chat',needs_translation:false,source_name:bot.username,xuid:'',platform_chat_id:'',message:'/spawn ' + nick});
-  }
+  client.on('disconnect', (packet) => {
+    console.log('Desconectado:', packet);
+    clearInterval(intervaloPulo);
+    setTimeout(iniciarBot, 10000);
+  });
 
-  if(msg.includes('back')){
-    const pos = mortes[nick];
-    if(pos){
-      bot.queue('text',{type:'chat',needs_translation:false,source_name:bot.username,xuid:'',platform_chat_id:'',message:'/tp ' + nick + ' ' + pos.x + ' ' + pos.y + ' ' + pos.z});
-    }
-  }
+  client.on('error', (err) => {
+    console.log('Erro na conexão:', err.message);
+    clearInterval(intervaloPulo);
+    setTimeout(iniciarBot, 15000);
+  });
+}
 
-  if(msg.includes('morreu') || msg.includes('died') || msg.includes('was slain')){
-    try{ mortes[nick] = bot.entity.position; }catch(e){}
-  }
-});
-
-bot.on('close', ()=> setTimeout(()=>process.exit(1), 5000));
-bot.on('error', (e)=>{ console.log(e.message); setTimeout(()=>process.exit(1), 5000); });
+iniciarBot();
