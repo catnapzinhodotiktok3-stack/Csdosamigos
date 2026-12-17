@@ -1,12 +1,12 @@
 {
-  "name": "aternos-bedrock-afk-bot",
+  "name": "aternos-java-afk-bot",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "dependencies": {
-    "bedrock-protocol": "latest",
+    "mineflayer": "^4.23.0",
     "express": "^4.19.2"
   }
 }
