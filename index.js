@@ -35,7 +35,7 @@ function iniciarBot() {
   bot.on('end', () => {
     console.log('Desconectado. Reconectando em 10 segundos...');
     clearInterval(intervaloPulo);
-    setTimeout(iniciarBot, 10000);
+    setTimeout(iniciarBot, 25000);
   });
 
   bot.on('error', (err) => {
