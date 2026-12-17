@@ -1,59 +1,45 @@
-const bedrock = require('bedrock-protocol');
+const mineflayer = require('mineflayer');
 const express = require('express');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-app.get('/', (req, res) => res.send('Bot Bedrock AFK rodando!'));
+app.get('/', (req, res) => res.send('Bot Java AFK rodando!'));
 app.listen(PORT, () => console.log(`Servidor web na porta ${PORT}`));
 
 const CONFIG = {
   host: 'CsDosAmigos-k6LW.aternos.me',
-  port: 19132,
   username: 'BotAFK_24h',
-  offline: true,
-  skipPing: true
+  version: '1.21.4',
+  auth: 'offline'
 };
 
 function iniciarBot() {
-  console.log(`Conectando em ${CONFIG.host}:${CONFIG.port}...`);
-  const client = bedrock.createClient(CONFIG);
+  console.log(`Conectando em ${CONFIG.host}...`);
+  const bot = mineflayer.createBot(CONFIG);
 
   let intervaloPulo;
 
-  client.on('spawn', () => {
+  bot.on('spawn', () => {
     console.log('SUCESSO: Bot entrou no servidor!');
-    let tick = 0n;
-
     intervaloPulo = setInterval(() => {
-      try {
-        tick += 1n;
-        client.queue('player_auth_input', {
-          pitch: 0,
-          yaw: Math.floor(Math.random() * 360),
-          position: { x: 0, y: 0, z: 0 },
-          move_vector: { x: 0, z: 0 },
-          head_yaw: 0,
-          input_data: { jumping: true },
-          input_mode: 'touch',
-          play_mode: 'normal',
-          interaction_model: 'touch',
-          tick: tick,
-          delta: { x: 0, y: 0.42, z: 0 }
-        });
-      } catch (e) {}
-    }, 5000);
+      bot.setControlState('jump', true);
+      setTimeout(() => bot.setControlState('jump', false), 500);
+      bot.look(Math.random() * Math.PI * 2, 0);
+    }, 4000);
   });
 
-  client.on('disconnect', (packet) => {
-    console.log('Desconectado pelo servidor:', JSON.stringify(packet));
+  bot.on('kicked', (reason) => {
+    console.log('Kickado do servidor:', reason);
+  });
+
+  bot.on('end', () => {
+    console.log('Desconectado. Reconectando em 10 segundos...');
     clearInterval(intervaloPulo);
     setTimeout(iniciarBot, 10000);
   });
 
-  client.on('error', (err) => {
-    console.log('Erro detalhado:', err);
-    clearInterval(intervaloPulo);
-    setTimeout(iniciarBot, 15000);
+  bot.on('error', (err) => {
+    console.log('Erro:', err.message);
   });
 }
 
